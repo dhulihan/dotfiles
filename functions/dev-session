@@ -1,9 +1,15 @@
 # start a dev session in the current dir
 
+# check if we're in herder
+if (( ${+HERDR_PANE_ID} )); then
+    debug "already in HERDR pane=$HERDR_PANE_ID tab=$HERDR_TAB_ID ws=$HERDR_WORKSPACE_ID"
+    return
+fi
+
 # if we're already in tmux, we're in a dev session
 if [[ -v TMUX ]] ; then
-	debug "already in tmux"
-	return
+    debug "already in tmux"
+    return
 fi
 
 # check for presence of git repo

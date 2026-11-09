@@ -59,6 +59,15 @@ description = "search and switch to an active workspace"
 width = "60%"
 height = "60%"
 
+# prompt for an AI prompt, then open a new tab running opencode with it
+[[keys.command]]
+key = "prefix+p"
+type = "popup"
+command = "prompt-new-herdr-tab"
+description = "new tab running opencode with a prompt"
+width = "60%"
+height = "60%"
+
 # clone a github repo, then open a workspace for it (shell + nvim tabs)
 [[keys.command]]
 key = "prefix+shift+o"
@@ -98,6 +107,8 @@ description = "open file from agent output"
 
 [ui]
 tab_bar_position = "bottom"
+sidebar_max_width = 60
+sidebar_width = 24 # default is 18
 prompt_new_tab_name = false
 agent_panel_sort = "priority"
 show_agent_labels_on_pane_borders = false

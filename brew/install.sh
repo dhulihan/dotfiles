@@ -279,5 +279,6 @@ brew install awscurl
 
 brew install --cask macdown
 
-set +e
-say "brew is done"
+brew install --cask handy
+
+brew install --cask stats

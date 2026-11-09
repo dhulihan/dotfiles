@@ -4,16 +4,22 @@ set -eu
 # resolve sibling scripts relative to this file (popup PATH may be minimal)
 bindir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
-# list immediate subdirectories of every CDPATH entry (the dirs `cd <name>` resolves)
+# candidate dirs from every CDPATH entry:
+#   * immediate subdirs (the dirs a bare `cd <name>` resolves)
+#   * git repo roots nested deeper (e.g. go layout: <host>/<org>/<repo>)
+# --no-ignore is required or fd skips the .git dir it needs to find.
 list_dirs() {
   IFS=:
   for d in ${CDPATH:-}; do
     case "$d" in ""|.) continue ;; esac
     [ -d "$d" ] || continue
     fd --type d --max-depth 1 . "$d" 2>/dev/null
+    fd --hidden --no-ignore --max-depth 4 '^\.git$' "$d" 2>/dev/null \
+      | sed 's#/\.git/\{0,1\}$##'
   done
 }
 
-dir=$(list_dirs | awk '!seen[$0]++' | fzf --prompt="new workspace in > ") || exit 0
+# strip trailing slashes (fd adds them, the .git search doesn't) before deduping
+dir=$(list_dirs | sed 's#/*$##' | awk 'length && !seen[$0]++' | fzf --prompt="new workspace in > ") || exit 0
 [ -n "${dir:-}" ] || exit 0
 "$bindir/herdr-open-workspace" "$dir"
