@@ -28,4 +28,4 @@ created=$("$h" workspace create --cwd "$dir" --label "$label" --focus)
 ws=$(printf '%s' "$created" | jq -r '.result.workspace.workspace_id')
 
 # lay out the standard shell + nvim tabs
-"$bindir/init-herder-workspace" "$ws"
+"$bindir/init-herdr-workspace" "$ws"

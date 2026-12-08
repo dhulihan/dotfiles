@@ -4,7 +4,7 @@
 #   * tab 1 "shell" — pulls master if the repo has no recent commits
 #   * tab 2 "nvim"  — runs nvim
 #
-# Usage: init-herder-workspace [workspace_id]
+# Usage: init-herdr-workspace [workspace_id]
 #   defaults to the current workspace ($HERDR_WORKSPACE_ID) when run inside herdr.
 set -eu
 

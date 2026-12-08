@@ -1,0 +1,29 @@
+#!/bin/sh
+#
+# Prompt for an AI prompt string, then open a new herdr tab running opencode
+# with that prompt (the `o` alias = `opencode --prompt`). Intended for a herdr
+# popup keybinding.
+set -eu
+
+h="${HERDR_BIN_PATH:-herdr}"
+
+printf 'ai prompt: '
+read -r prompt || exit 0
+[ -n "${prompt:-}" ] || exit 0
+
+# a popup may not inherit HERDR_WORKSPACE_ID — fall back to the focused workspace
+ws="${HERDR_WORKSPACE_ID:-}"
+if [ -z "$ws" ]; then
+  ws=$("$h" workspace list | jq -r '.result.workspaces[] | select(.focused==true) | .workspace_id' | head -1)
+fi
+[ -n "$ws" ] || exit 0
+
+# short tab label from the prompt
+label=$(printf '%s' "$prompt" | cut -c1-20)
+
+pane=$("$h" tab create --workspace "$ws" --label "$label" --focus \
+  | jq -r '.result.root_pane.pane_id')
+
+# resolve the `o` alias (opencode --prompt) directly — aliases don't expand here;
+# wrap the prompt in literal quotes so it reaches opencode as one argument
+"$h" pane run "$pane" opencode --prompt "\"$prompt\""
