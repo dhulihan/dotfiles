@@ -21,7 +21,9 @@ MONTH_12=(🎁🎄🎅🤶🍪🥛🔔🧦);
 #eval "PROMPT_EMOJIS=\"\${$PROMPT_EMOJIS_VAR}\""
 
 # hard coded prompt emoji set
-export PROMPT_EMOJIS=$FOOD
+PROMPT_EMOJIS=(${(s::)FOOD})
+
+setopt PROMPT_SUBST
 
 if (( $+commands[git] ))
 then
@@ -30,102 +32,46 @@ else
   git="/usr/bin/git"
 fi
 
-git_branch() {
-  echo $($git symbolic-ref HEAD 2>/dev/null | awk -F/ {'print $NF'})
+# Prompt segments are computed once per prompt in precmd (one `git status` plus
+# one `git log`, no subshells in PROMPT itself) and read by PROMPT via ${...}.
+typeset -g PROMPT_EMOJI PROMPT_AWS PROMPT_GIT PROMPT_GIT_COMMIT
+
+update_git_prompt() {
+  PROMPT_GIT=""
+  PROMPT_GIT_COMMIT=""
+
+  local -a lines
+  local line branch="" ahead=0 dirty=0
+  lines=("${(@f)$($git --no-optional-locks status --porcelain=v2 --branch 2>/dev/null)}") || return
+  (( ${#lines} )) && [[ -n ${lines[1]} ]] || return
+
+  for line in $lines; do
+    case $line in
+      "# branch.head "*) branch=${line#\# branch.head } ;;
+      "# branch.ab "*)   ahead=${${line#\# branch.ab +}%% *} ;;
+      "#"*) ;;
+      *) dirty=1; break ;;
+    esac
+  done
+
+  local color=green push=""
+  (( dirty )) && color=red
+  (( ahead > 0 )) && push=" with %{$fg_bold[magenta]%}unpushed%{$reset_color%}"
+  PROMPT_GIT="on %{$fg_bold[$color]%}${branch}%{$reset_color%}"
+
+  local info
+  info=$($git log -1 --format='%h|%ar' 2>/dev/null) || { PROMPT_GIT+="$push"; return }
+  PROMPT_GIT_COMMIT="%{$fg_bold[blue]%}${info%%|*}%{$reset_color%} %{$fg_bold[grey]%}${info#*|}%{$reset_color%}$push"
 }
 
-git_commit() {
-  echo "%{$fg_bold[blue]%}$($git rev-parse --short HEAD 2>/dev/null)%{$reset_color%}"
-}
-
-git_commit_timestamp() {
-	echo "%{$fg_bold[grey]%}$(git log -1 --format="%ar" 2>/dev/null)%{$reset_color%}"
-}
-
-git_dirty() {
-  if $(! $git status -s &> /dev/null)
-  then
-    echo ""
-  else
-    if [[ $($git status --porcelain) == "" ]]
-    then
-      echo "on %{$fg_bold[green]%}$(git_prompt_info)%{$reset_color%}"
-    else
-      echo "on %{$fg_bold[red]%}$(git_prompt_info)%{$reset_color%}"
-    fi
-  fi
-}
-
-git_prompt_info() {
- ref=$($git symbolic-ref HEAD 2>/dev/null) || return
-# echo "(%{\e[0;33m%}${ref#refs/heads/}%{\e[0m%})"
- echo "${ref#refs/heads/}"
-}
-
-unpushed() {
-  $git cherry -v @{upstream} 2>/dev/null
-}
-
-need_push() {
-  if [[ $(unpushed) == "" ]]
-  then
-    echo " "
-  else
-    echo " with %{$fg_bold[magenta]%}unpushed%{$reset_color%} "
-  fi
-}
-
-ruby_version() {
-  if (( $+commands[rbenv] ))
-  then
-    echo "$(rbenv version | awk '{print $1}')"
-  fi
-
-  if (( $+commands[rvm-prompt] ))
-  then
-    echo "$(rvm-prompt | awk '{print $1}')"
-  fi
-}
-
-rb_prompt() {
-  if ! [[ -z "$(ruby_version)" ]]
-  then
-    echo "%{$fg_bold[yellow]%}$(ruby_version)%{$reset_color%} "
-  else
-    echo ""
-  fi
-}
-
-aws_prompt() {
-  if ! [[ -z "$AWS_PROFILE" ]]
-  then
-    echo "%{$fg_bold[yellow]%}☁ $AWS_PROFILE%{$reset_color%} "
-  else
-    echo ""
-  fi
-}
-
-directory_name() {
-  echo "%{$fg_bold[cyan]%}%1/%\/%{$reset_color%}"
-}
-
-# Date Stamp
-datestamp() {
-  echo "%{$fg_bold[grey]%}%D{%Y-%m-%d} %D{%H:%M:%S.%. %Z}%{$reset_color%}"
-}
-
-random_emoji() {
-  echo $SELECTED_EMOJI
-}
-
-
-set_prompt() {
-	export PROMPT=$'\n$(random_emoji) $(datestamp) %(?.%F{green}.%F{red}%?)%f$(aws_prompt)\n$(directory_name) $(git_dirty) $(git_commit) $(git_commit_timestamp)$(need_push)\n%F{242}$ %f'
-}
+PROMPT=$'\n${PROMPT_EMOJI} %{$fg_bold[grey]%}%D{%Y-%m-%d} %D{%H:%M:%S.%. %Z}%{$reset_color%} %(?.%F{green}.%F{red}%?)%f${PROMPT_AWS}\n%{$fg_bold[cyan]%}%1/%\/%{$reset_color%} ${PROMPT_GIT} ${PROMPT_GIT_COMMIT}\n%F{242}$ %f'
 
 precmd() {
-  export SELECTED_EMOJI=${PROMPT_EMOJIS[$RANDOM % ${#PROMPT_EMOJIS[@]}]};
-  # set title
-  #title "zsh" "%m" "%55<...<%~"
-  set_prompt
+  PROMPT_EMOJI=${PROMPT_EMOJIS[$(( RANDOM % ${#PROMPT_EMOJIS[@]} + 1 ))]}
+  if [[ -n $AWS_PROFILE ]]; then
+    PROMPT_AWS=" %{$fg_bold[yellow]%}☁ $AWS_PROFILE%{$reset_color%}"
+  else
+    PROMPT_AWS=""
+  fi
+  update_git_prompt
 }

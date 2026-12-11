@@ -122,8 +122,10 @@ return {
 				},
 				lua = { "stylua" },
 				json = { "prettier" },
+				jsonc = { "prettier" },
 				terraform = { "terraform" },
 				sql = { "pgformatter" },
+				--sql = { "sqlfluff" },
 				javascript = { "prettier" },
 				typescriptreact = { "prettier" },
 				typescript = { "prettier" },
@@ -132,8 +134,8 @@ return {
 
 			-- don't auto fix these, they can still be fixed with :ALEFix manually
 			vim.g.ale_fix_on_save_ignore = {
-				"sql",
-				"json",
+				sql = { "pgformatter" },
+				json = { "prettier" },
 			}
 
 			vim.g.disabled_ale_fixers = {

@@ -1,5 +1,6 @@
 # capture shell start time to measure total load time
-ZSH_START_TIME=$(gdate +%s.%N)
+zmodload zsh/datetime
+ZSH_START_TIME=$EPOCHREALTIME
 
 # if we already loaded, perform verbose logging
 if [[ $ZSH_LOADED == true ]] ; then
@@ -14,10 +15,11 @@ if [[ $LOG_LEVEL == "trace" ]]; then
 fi
 
 # logger
-PREV_TIME=$(gdate +%s.%N)
+PREV_TIME=$EPOCHREALTIME
 debug() {
-	CURR_TIME=$(gdate +%s.%N)
-	ELAPSED=$(echo "$CURR_TIME - $PREV_TIME" | bc)
+	[[ $LOG_LEVEL == "debug" ]] || return 0
+	CURR_TIME=$EPOCHREALTIME
+	ELAPSED=$(( CURR_TIME - PREV_TIME ))
 	if [[ $LOG_LEVEL == "debug" ]]; then
 		echo "$fg_bold[grey]$(gdate --iso-8601=ns) $fg_bold[grey]$1 $fgbold[yellow]${ELAPSED}s"
 	fi
@@ -123,8 +125,8 @@ debug "$HOME/.fzf.zsh"
 export ZSH_LOADED=true
 
 # print total shell load time
-ZSH_END_TIME=$(gdate +%s.%N)
-ZSH_LOAD_TIME=$(echo "$ZSH_END_TIME - $ZSH_START_TIME" | bc)
+ZSH_END_TIME=$EPOCHREALTIME
+ZSH_LOAD_TIME=$(( ZSH_END_TIME - ZSH_START_TIME ))
 info "shell loaded in ${ZSH_LOAD_TIME}s"
 
 if [[ $LOG_LEVEL == "trace" ]]; then
@@ -137,7 +139,6 @@ zstyle ':completion:*' menu select
 
 # reverse select
 bindkey '^[[Z' reverse-menu-complete              # main keymap: step back through matches
-bindkey -M menuselect '^[[Z' reverse-menu-complete # inside the menu
 
 # set up dev session on cd
 chpwd_functions=(${chpwd_functions[@]} "dev-session")
