@@ -4,6 +4,7 @@ export GRANTED_ALIAS_CONFIGURED="true"
 
 # service-specific
 alias acm="assume --active-role --terminal -s acm"
+alias agentcore="assume --active-role --terminal -s bedrock-agentcore"
 alias apigateway="assume --active-role --terminal -s apigateway"
 alias athena="assume --active-role --terminal -s athena"
 alias cloudformation="assume --active-role --terminal -s cloudformation"

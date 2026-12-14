@@ -59,14 +59,12 @@ description = "search and switch to an active workspace"
 width = "60%"
 height = "60%"
 
-# prompt for an AI prompt, then open a new tab running opencode with it
+# equalize all panes in the focused tab (herdr has no built-in action for this)
 [[keys.command]]
-key = "prefix+p"
-type = "popup"
-command = "prompt-new-herdr-tab"
-description = "new tab running opencode with a prompt"
-width = "60%"
-height = "60%"
+key = "prefix+="
+type = "shell"
+command = "herdr-equalize"
+description = "equalize pane sizes in the current tab"
 
 # clone a github repo, then open a workspace for it (shell + nvim tabs)
 [[keys.command]]
@@ -76,6 +74,22 @@ command = "clone-herdr-project"
 description = "clone a github repo into a new workspace"
 width = "60%"
 height = "60%"
+
+# prompt for an AI prompt, then open a new tab running opencode with it
+[[keys.command]]
+key = "prefix+p"
+type = "popup"
+command = "prompt-new-herdr-tab"
+description = "new tab running opencode with a prompt"
+width = "60%"
+height = "60%"
+
+# open a new tab running opencode (no prompt)
+[[keys.command]]
+key = "prefix+ctrl+p"
+type = "shell"
+command = "open-new-herdr-ai-tab"
+description = "open a new tab that starts a harness session"
 
 # close the current workspace with no confirmation prompt
 [[keys.command]]

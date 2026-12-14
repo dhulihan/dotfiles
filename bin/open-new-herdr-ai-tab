@@ -1,0 +1,17 @@
+#!/bin/sh
+#
+# Open a new herdr tab in the current workspace and start opencode in it.
+set -eu
+
+h="${HERDR_BIN_PATH:-herdr}"
+
+ws="${HERDR_WORKSPACE_ID:-}"
+if [ -z "$ws" ]; then
+  ws=$("$h" workspace list | jq -r '.result.workspaces[] | select(.focused==true) | .workspace_id' | head -1)
+fi
+[ -n "$ws" ] || exit 0
+
+pane=$("$h" tab create --workspace "$ws" --label opencode --focus \
+  | jq -r '.result.root_pane.pane_id')
+
+"$h" pane run "$pane" opencode
